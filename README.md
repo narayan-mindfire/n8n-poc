@@ -32,8 +32,8 @@ A secondary workflow provides robust error handling by capturing failures and se
 ### Step 1: Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd <repository-folder>
+git clone https://github.com/narayan-mindfire/n8n-poc.git
+cd n8n-poc
 ```
 
 ### Step 2: Start the ngrok Tunnel
