@@ -1,0 +1,65 @@
+{
+  "name": "POC Workflow Failure Notifier",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3dde0dc5-994c-4c58-a2e2-bb1a2434cc70",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "fromEmail": "narayan.pradhan1117@gmail.com",
+        "toEmail": "narayan.pradhan1117@gmail.com",
+        "subject": "=Workflow Failed: {{ $json.workflow.name }}",
+        "emailFormat": "=text",
+        "text": "=Hello,\n\nAn error occurred in one of the n8n workflows.\n\nWorkflow Name: {{ $json.workflow.name }}\n\nLast Node Executed: {{ $json.execution.lastNodeExecuted }}\n\nError Message: {{ $json.execution.error.message }}\n\nPlease check the execution log for more details:\n{{ $json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "87e5076f-9c87-4d0c-8502-1073e29e3574",
+      "name": "Send email",
+      "webhookId": "8fa08439-b2f7-4a4c-a34f-72aaed31daed",
+      "credentials": {
+        "smtp": {
+          "id": "Ich8zPsEXDJcyQtN",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c028b18a-31bf-4f76-bb5e-eefef60ff523",
+  "meta": {
+    "instanceId": "0904085e2830e0acec4c0e313c6b7367f87818b96d38fbd30a14c52cdd922891"
+  },
+  "id": "vJ1Tz0tgEq1VlRks",
+  "tags": []
+}

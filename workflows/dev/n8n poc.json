@@ -1,0 +1,294 @@
+{
+  "name": "n8n poc",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe7c8f5b-b3f1-47c5-a3a6-fe5a170d1bec",
+              "name": "tier",
+              "value": "Enterprise",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        -80
+      ],
+      "id": "2e641033-cc5f-4a8b-a0e1-2f80bad22e74",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5fb25c4-db60-4389-8d23-fd38b617df78",
+              "name": "tier",
+              "value": "Standard",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        112
+      ],
+      "id": "89c8a5d3-5d0e-4f3a-b129-1efcf581d9a6",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "28cd2d0b-c5e6-8099-8a36-eaeecaac28c3",
+          "mode": "list",
+          "cachedResultName": "Company Leads",
+          "cachedResultUrl": "https://www.notion.so/28cd2d0bc5e680998a36eaeecaac28c3"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Name|title",
+              "title": "={{ $('Get a contact').item.json.properties.firstname.value }}"
+            },
+            {
+              "key": "Email|email",
+              "emailValue": "={{ $('Get a contact').item.json.properties.email.value }}"
+            },
+            {
+              "key": "Company Name|rich_text",
+              "textContent": "={{ $('Get Company Data').item.json.company_name }}"
+            },
+            {
+              "key": "Company Size|number",
+              "numberValue": "={{ $('Get Company Data').item.json.employee_count }}"
+            },
+            {
+              "key": "Tier|rich_text",
+              "textContent": "={{ $json.tier }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        32
+      ],
+      "id": "5b1213e2-940b-42f4-a47d-c0d47a213c79",
+      "name": "Create a database page",
+      "credentials": {
+        "notionApi": {
+          "id": "P8Mnbm7pIRCOeUS9",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://companyenrichment.abstractapi.com/v2/?api_key=6fcbdde346294e1c8db01aadf0306b35&domain={{ $('Get a contact').item.json.properties.email.value.split('@')[1] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -64,
+        16
+      ],
+      "id": "ab3d90dc-9f71-4eec-b6b9-78b4d2753eee",
+      "name": "Get Company Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a5f8b8b3-c974-46bb-bd58-bb37ed670c11",
+              "leftValue": "={{ $json.employee_count }}",
+              "rightValue": 100,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        16
+      ],
+      "id": "9b793258-6f2b-485f-849a-bedf080e5d19",
+      "name": "Check Company Size"
+    },
+    {
+      "parameters": {
+        "eventsUi": {
+          "eventValues": [
+            {}
+          ]
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspotTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        16
+      ],
+      "id": "fb8af73c-ed43-4f98-bdf6-716d95c25123",
+      "name": "HubSpot Trigger",
+      "webhookId": "6235b9ae-018e-439c-b2a4-4f4dda330d78",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": true,
+      "credentials": {
+        "hubspotDeveloperApi": {
+          "id": "gJtOQyoOiKaRO37o",
+          "name": "HubSpot Developer account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "get",
+        "contactId": {
+          "__rl": true,
+          "value": "={{ $json.contactId }}",
+          "mode": "id"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        16
+      ],
+      "id": "6219f100-2638-48c6-9a45-6a3c05baa88c",
+      "name": "Get a contact",
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "Ch6OOHK4ZBeMppZT",
+          "name": "HubSpot App Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Company Data": {
+      "main": [
+        [
+          {
+            "node": "Check Company Size",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Company Size": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a contact": {
+      "main": [
+        [
+          {
+            "node": "Get Company Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "vJ1Tz0tgEq1VlRks",
+    "timezone": "Asia/Kolkata"
+  },
+  "versionId": "22625df1-113f-4466-ad04-86d13a06c8b3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0904085e2830e0acec4c0e313c6b7367f87818b96d38fbd30a14c52cdd922891"
+  },
+  "id": "HEhlfv7gAD6JrQTc",
+  "tags": []
+}
